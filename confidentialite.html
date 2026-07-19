@@ -7,26 +7,87 @@
 <style>
 body{font-family:-apple-system,system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 20px;line-height:1.6;color:#1d1d1f}
 h1{font-size:1.6em}h2{font-size:1.15em;margin-top:2em}
-a{color:#0071e3}.muted{color:#6e6e73;font-size:.9em}
+a{color:#0071e3}.muted{color:#6e6e73;font-size:.9em}code{background:#f2f2f7;padding:1px 4px;border-radius:4px}
+hr{border:none;border-top:1px solid #e5e5ea;margin:3em 0}
 </style>
 </head>
 <body>
 <h1>Politique de confidentialité — A3 Atlas Scanner</h1>
-<p class="muted">Dernière mise à jour : 7 juillet 2026</p>
+<p class="muted">Dernière mise à jour : 19 juillet 2026</p>
+
 <h2>En résumé</h2>
-<p><b>A3 Atlas Scanner ne collecte aucune donnée.</b> Aucun compte, aucun serveur, aucun traqueur, aucune publicité, aucun outil d'analyse.</p>
-<h2>Vos données restent sur votre appareil</h2>
-<p>Les scans 3D, plans, photos, vidéos, positions GPS et notes que vous créez sont enregistrés uniquement sur votre iPhone ou iPad. Ils ne quittent l'appareil que lorsque VOUS exportez le fichier ZIP et choisissez vous-même où l'envoyer (AirDrop, courriel, stockage cloud de votre choix).</p>
+<p>A3 Atlas Scanner fonctionne d'abord <b>sur votre appareil</b> et ne crée aucun compte A3. Il n'y a <b>ni publicité, ni traqueur, ni outil d'analyse</b>. Vos scans ne quittent votre iPhone ou iPad que par des actions que <b>vous</b> déclenchez : exporter un fichier, sauvegarder sur <i>votre</i> Google Drive, ou publier volontairement une fiche pour une IA (voir plus bas).</p>
+
+<h2>Vos données sur l'appareil</h2>
+<p>Les scans 3D, plans, mesures, photos, vidéos, positions GPS et notes que vous créez sont enregistrés sur votre appareil. Ils n'en sortent que lorsque vous choisissez de les partager.</p>
+
 <h2>Permissions utilisées</h2>
-<p><b>Caméra et LiDAR</b> : pour scanner les pièces et prendre des photos. <b>Localisation</b> (optionnelle) : pour enregistrer la position GPS de la propriété dans vos exports. Ces données sont traitées localement et ne sont transmises à personne.</p>
+<p><b>Caméra et LiDAR</b> : pour scanner les pièces et prendre des photos. <b>Localisation</b> (optionnelle) : pour enregistrer la position GPS de la propriété — utilisée uniquement si vous l'activez pour un partage donné.</p>
+
 <h2>Sauvegarde Google Drive (optionnelle)</h2>
-<p>Si vous touchez « Sauvegarder sur Google Drive », l'application vous connecte à votre compte Google et téléverse le fichier d'export vers <b>votre</b> Google Drive, dans un dossier « Atlas Scanner ». L'application utilise uniquement l'autorisation <code>drive.file</code> et ne peut voir que les fichiers qu'elle a elle-même créés. Aucune donnée ne transite par un serveur d'Atlas Scanner. Vous pouvez révoquer l'accès à tout moment dans les réglages de votre compte Google.</p>
+<p>Si vous touchez « Sauvegarder sur Google Drive », l'application se connecte à <b>votre</b> compte Google et téléverse les fichiers vers <b>votre</b> Google Drive, dans un dossier « Atlas Scanner ». Elle utilise uniquement l'autorisation <code>drive.file</code> et ne voit que les fichiers qu'elle a elle-même créés. Vous pouvez révoquer l'accès à tout moment dans les réglages de votre compte Google.</p>
+
+<h2>Partage pour une IA (optionnel, nouveau)</h2>
+<p>Vous pouvez publier volontairement la <b>fiche numérique</b> d'une propriété pour qu'un assistant IA (ChatGPT, Claude, Gemini…) ou un professionnel puisse la consulter par un simple lien. Ce partage est <b>toujours à votre initiative</b>, jamais automatique. Concrètement :</p>
+<ul>
+<li>Un fichier de contexte structuré (<code>atlas.ai.v1</code>, au format JSON) — pièces, mesures, équipements, observations, historique et <b>liens</b> vers vos preuves — est publié sur un service de stockage d'objets <b>Cloudflare R2</b> et rendu accessible à une <b>URL publique</b>.</li>
+<li><b>Toute personne qui possède ce lien peut lire ce JSON</b> (il n'est pas indexé, mais il n'est pas protégé par mot de passe). Les <b>médias volumineux</b> (photos, plans, modèle 3D, archive ZIP) restent dans <b>votre Google Drive</b> ; le JSON n'en contient que les liens.</li>
+<li><b>Position GPS</b> : incluse dans la fiche <b>seulement si vous l'avez activée</b> pour ce partage. Si vous ne l'activez pas, les coordonnées sont retirées de la fiche publiée.</li>
+<li><b>Authentification de la publication</b> : pour publier, l'app présente un jeton d'identité Google (OpenID Connect) qui est <b>vérifié côté serveur</b> auprès de Google, puis <b>immédiatement écarté — il n'est pas conservé</b>. Aucun mot de passe, ni le jeton lui-même, n'est stocké.</li>
+<li><b>Ce qui est conservé avec la fiche</b> : le JSON lui-même, un numéro de révision, et un <b>identifiant propriétaire haché</b> (empreinte SHA-256 de votre identifiant Google — jamais votre courriel ni votre nom). Un <b>secret d'écriture</b> propre à ce partage est gardé <b>en lieu sûr sur votre appareil</b> et n'est jamais publié.</li>
+<li><b>Protection anti-abus</b> : le service applique une limite de débit temporaire par adresse IP. Aucune de ces mesures ne sert au suivi publicitaire.</li>
+<li><b>Mise à jour</b> : mettre à jour un partage réécrit la même fiche à la <b>même URL</b> (le lien ne change pas).</li>
+<li><b>Suppression / rétention</b> : la fiche reste en ligne jusqu'à ce que vous la <b>désactiviez ou supprimiez</b> depuis l'app. La désactivation <b>supprime la fiche distante</b> ; le lien renvoie alors une erreur « introuvable ». Vos fichiers dans votre Google Drive suivent séparément vos propres réglages de partage Drive.</li>
+</ul>
+
+<h2>Pas de publicité, pas d'analytics</h2>
+<p>A3 Atlas Scanner n'affiche aucune publicité et n'intègre aucun outil d'analyse comportementale ni traqueur tiers.</p>
+
 <h2>Suppression</h2>
-<p>Supprimer une propriété dans l'app efface toutes ses données de l'appareil. Désinstaller l'app efface tout.</p>
+<p>Supprimer une propriété dans l'app efface ses données de l'appareil. Désinstaller l'app efface tout ce qui est local. Les fiches que vous avez publiées se retirent en les désactivant depuis l'app (voir ci-dessus).</p>
+
 <h2>Contact</h2>
 <p><a href="mailto:alxbouchard@gmail.com">alxbouchard@gmail.com</a></p>
-<h2>English summary</h2>
-<p><b>A3 Atlas Scanner collects no data.</b> No account, no server, no trackers, no analytics, no ads. Your scans, plans, photos, videos, GPS positions and notes are stored only on your device and leave it only when you export the ZIP file yourself. Camera/LiDAR and optional location permissions are processed locally. Deleting a property (or the app) deletes its data. Optional Google Drive backup: if you tap “Back up to Google Drive”, the app uploads the export file to <b>your</b> Google Drive using the <code>drive.file</code> permission only (it can only see files it created itself); nothing passes through any Atlas Scanner server, and you can revoke access anytime in your Google account settings. Contact: alxbouchard@gmail.com.</p>
+
+<hr>
+
+<h1 id="en">Privacy Policy — A3 Atlas Scanner</h1>
+<p class="muted">Last updated: 19 July 2026</p>
+
+<h2>In short</h2>
+<p>A3 Atlas Scanner is <b>local-first</b> and creates no A3 account. There are <b>no ads, no trackers, no analytics</b>. Your scans leave your iPhone or iPad only through actions <b>you</b> start: exporting a file, backing up to <i>your</i> Google Drive, or voluntarily publishing a property page for an AI (see below).</p>
+
+<h2>Data on your device</h2>
+<p>The 3D scans, floor plans, measurements, photos, videos, GPS positions and notes you create are stored on your device and leave it only when you choose to share them.</p>
+
+<h2>Permissions</h2>
+<p><b>Camera &amp; LiDAR</b>: to scan rooms and take photos. <b>Location</b> (optional): to record the property's GPS position — used only if you enable it for a given share.</p>
+
+<h2>Google Drive backup (optional)</h2>
+<p>If you tap “Back up to Google Drive”, the app connects to <b>your</b> Google account and uploads files to <b>your</b> Google Drive, in an “Atlas Scanner” folder, using the <code>drive.file</code> scope only (it can see only the files it created). You can revoke access anytime in your Google account settings.</p>
+
+<h2>Sharing for an AI (optional, new)</h2>
+<p>You can voluntarily publish a property's <b>digital page</b> so an AI assistant (ChatGPT, Claude, Gemini…) or a professional can read it from a simple link. This sharing is <b>always initiated by you</b>, never automatic. Specifically:</p>
+<ul>
+<li>A structured context file (<code>atlas.ai.v1</code> JSON) — rooms, measurements, equipment, observations, history and <b>links</b> to your evidence — is published to a <b>Cloudflare R2</b> object store at a <b>public URL</b>.</li>
+<li><b>Anyone who has that link can read the JSON</b> (it is not indexed, but it is not password-protected). <b>Large media</b> (photos, plans, 3D model, ZIP archive) stay in <b>your Google Drive</b>; the JSON only carries links to them.</li>
+<li><b>GPS position</b>: included in the page <b>only if you enabled it</b> for that share. If you don't, coordinates are stripped from the published page.</li>
+<li><b>Publish authentication</b>: to publish, the app presents a Google identity token (OpenID Connect) that is <b>verified server-side</b> with Google and then <b>immediately discarded — it is not stored</b>. No password, and not the token itself, is stored.</li>
+<li><b>What is kept with the page</b>: the JSON itself, a revision number, and a <b>hashed owner identifier</b> (a SHA-256 fingerprint of your Google id — never your email or name). A per-share <b>write secret</b> is kept <b>securely on your device</b> and is never published.</li>
+<li><b>Abuse protection</b>: the service applies a temporary per-IP rate limit. None of this is used for advertising tracking.</li>
+<li><b>Updates</b>: updating a share rewrites the same page at the <b>same URL</b> (the link does not change).</li>
+<li><b>Deletion / retention</b>: a page stays online until you <b>deactivate or delete</b> it from the app. Deactivating <b>removes the remote page</b>; the link then returns a “not found” error. Files in your Google Drive follow your own separate Drive sharing settings.</li>
+</ul>
+
+<h2>No ads, no analytics</h2>
+<p>A3 Atlas Scanner shows no ads and includes no behavioural analytics or third-party trackers.</p>
+
+<h2>Deletion</h2>
+<p>Deleting a property in the app erases its on-device data. Uninstalling the app erases everything local. Pages you published are removed by deactivating them from the app (see above).</p>
+
+<h2>Contact</h2>
+<p><a href="mailto:alxbouchard@gmail.com">alxbouchard@gmail.com</a></p>
+
 <p class="muted">© 2026 Alexandre Bouchard</p>
 </body>
 </html>
